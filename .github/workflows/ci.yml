@@ -1,0 +1,30 @@
+name: Embedded Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install GCC and Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc python3
+
+      - name: Compile C programs
+        run: |
+          gcc src/memory_verification.c -o memory_verification
+          gcc src/gpio_simulator.c -o gpio_simulator
+          gcc src/uart_simulator.c -o uart_simulator
+          gcc src/timer_simulator.c -o timer_simulator
+
+      - name: Run automated tests
+        run: python3 -m unittest discover -s tests -v
